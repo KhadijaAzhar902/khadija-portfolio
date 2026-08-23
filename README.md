@@ -29,26 +29,6 @@ Some of the custom features include:
 * Mobile-responsive layouts
 * Reduced-motion accessibility support
 
-## Project Structure
-
-```text
-khadija-portfolio/
-│
-├── index.html
-├── style.css
-├── script.js
-├── README.md
-├── .gitignore
-│
-└── assets/
-    ├── images/
-    └── documents/
-```
-
-## Running Locally
-
-No frameworks, package managers, or build tools are required.
-
 Clone the repository:
 
 ```bash
