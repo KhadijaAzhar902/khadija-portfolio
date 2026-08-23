@@ -3027,3 +3027,397 @@ img {
   .custom-cursor,
   .cursor-glow { display: none; }
 }
+/* =========================================================
+   FINAL MOBILE FIX — AURA + WAJEEHA
+   Paste at the VERY END of style.css
+========================================================= */
+
+@media (max-width: 720px) {
+
+  /* ---------- BOTH PROJECT CARDS ---------- */
+
+  .aura-card,
+  .client-card {
+    grid-template-columns: 1fr !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    transform: none !important;
+  }
+
+  .aura-card .project-copy,
+  .client-card .project-copy {
+    padding: 64px 20px 26px !important;
+  }
+
+  .aura-card .project-copy h3,
+  .client-card .project-copy h3 {
+    font-size: 40px !important;
+    line-height: 0.92 !important;
+  }
+
+  .aura-card .project-copy p,
+  .client-card .project-copy p {
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+    margin-bottom: 20px !important;
+  }
+
+  .aura-card .tech-row,
+  .client-card .tech-row {
+    gap: 6px !important;
+    margin-bottom: 24px !important;
+  }
+
+  .aura-card .tech-row span,
+  .client-card .tech-row span {
+    padding: 7px 9px !important;
+    font-size: 11px !important;
+  }
+
+  .aura-card .project-link,
+  .client-card .project-link {
+    font-size: 12px !important;
+  }
+
+  /* ---------- VISUAL AREA ---------- */
+
+  .aura-card .project-visual,
+  .client-card .project-visual {
+    position: relative !important;
+    width: 100% !important;
+    height: 270px !important;
+    min-height: 270px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-left: 0 !important;
+    border-top: 1px solid var(--line) !important;
+  }
+
+  .aura-card .visual-caption,
+  .client-card .visual-caption {
+    display: none !important;
+  }
+
+
+  /* =====================================================
+     AURA
+  ===================================================== */
+
+  .aura-browser {
+    position: absolute !important;
+    top: 20px !important;
+    left: 18px !important;
+    right: 18px !important;
+    bottom: 48px !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    transform: none !important;
+    overflow: hidden !important;
+  }
+
+  .aura-card:hover .aura-browser {
+    transform: none !important;
+  }
+
+  .aura-browser-bar {
+    height: 30px !important;
+    padding: 0 11px !important;
+    font-size: 8px !important;
+  }
+
+  .aura-stage {
+    position: absolute !important;
+    top: 30px !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+
+    overflow: hidden !important;
+
+    background-size:
+      38px 38px,
+      38px 38px,
+      auto,
+      auto !important;
+  }
+
+  .aura-wordmark {
+    top: 13px !important;
+    left: 16px !important;
+
+    font-size: 10px !important;
+    letter-spacing: 0.14em !important;
+  }
+
+  .aura-stage-copy {
+    position: absolute !important;
+
+    left: 18px !important;
+    right: 18px !important;
+    bottom: 20px !important;
+
+    width: auto !important;
+    max-width: calc(100% - 36px) !important;
+
+    display: block !important;
+
+    overflow: hidden !important;
+  }
+
+  .aura-stage-copy small {
+    display: block !important;
+
+    margin-bottom: 5px !important;
+
+    font-size: 7px !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  .aura-stage-copy strong {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    font-size: 25px !important;
+    line-height: 0.84 !important;
+    letter-spacing: -0.06em !important;
+
+    white-space: normal !important;
+    overflow: hidden !important;
+  }
+
+  .aura-stage-copy em {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin-top: 7px !important;
+
+    font-size: 14px !important;
+    line-height: 1 !important;
+    letter-spacing: -0.03em !important;
+
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  .aura-ring {
+    width: 115px !important;
+    height: 115px !important;
+
+    right: -45px !important;
+    bottom: -45px !important;
+  }
+
+  .aura-accent-a {
+    right: 18% !important;
+    height: 65% !important;
+  }
+
+  .aura-accent-b {
+    right: 8% !important;
+    width: 26% !important;
+  }
+
+  .aura-live {
+    left: 18px !important;
+    right: auto !important;
+    bottom: 17px !important;
+
+    max-width: calc(100% - 36px) !important;
+
+    font-size: 8px !important;
+    letter-spacing: 0.12em !important;
+
+    white-space: nowrap !important;
+  }
+
+
+  /* =====================================================
+     WAJEEHA
+  ===================================================== */
+
+  .client-browser {
+    position: absolute !important;
+
+    top: 20px !important;
+    left: 18px !important;
+    right: 18px !important;
+    bottom: 48px !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    transform: none !important;
+
+    overflow: hidden !important;
+  }
+
+  .client-card:hover .client-browser {
+    transform: none !important;
+  }
+
+  .client-browser-bar {
+    height: 30px !important;
+
+    padding: 0 11px !important;
+    gap: 8px !important;
+
+    font-size: 8px !important;
+  }
+
+  .client-browser-bar > span {
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .client-browser-screen {
+    position: absolute !important;
+
+    top: 30px !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+
+    padding: 20px 18px !important;
+
+    overflow: hidden !important;
+  }
+
+  .client-kicker {
+    display: block !important;
+
+    font-size: 8px !important;
+    letter-spacing: 0.11em !important;
+
+    white-space: nowrap !important;
+  }
+
+  .client-name {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin-top: 22px !important;
+
+    overflow: hidden !important;
+  }
+
+  .client-name strong {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    font-size: 26px !important;
+    line-height: 0.9 !important;
+    letter-spacing: -0.055em !important;
+
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  .client-name em {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin-top: 5px !important;
+
+    font-size: 21px !important;
+    line-height: 0.95 !important;
+
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  /* These details make the mini-preview crowded on phones */
+  .client-browser-screen p,
+  .client-ui-line,
+  .client-mini-button {
+    display: none !important;
+  }
+
+  .client-live {
+    left: 18px !important;
+    right: auto !important;
+    bottom: 17px !important;
+
+    max-width: calc(100% - 36px) !important;
+
+    font-size: 8px !important;
+    letter-spacing: 0.12em !important;
+
+    white-space: nowrap !important;
+  }
+}
+
+
+/* =========================================================
+   SMALL iPHONES
+========================================================= */
+
+@media (max-width: 430px) {
+
+  .aura-card .project-visual,
+  .client-card .project-visual {
+    height: 245px !important;
+    min-height: 245px !important;
+  }
+
+  .aura-browser,
+  .client-browser {
+    top: 16px !important;
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 43px !important;
+  }
+
+  .aura-stage-copy {
+    left: 15px !important;
+    right: 15px !important;
+    bottom: 17px !important;
+  }
+
+  .aura-stage-copy strong {
+    font-size: 22px !important;
+  }
+
+  .aura-stage-copy em {
+    font-size: 13px !important;
+  }
+
+  .client-browser-screen {
+    padding: 17px 16px !important;
+  }
+
+  .client-name {
+    margin-top: 18px !important;
+  }
+
+  .client-name strong {
+    font-size: 23px !important;
+  }
+
+  .client-name em {
+    font-size: 19px !important;
+  }
+
+  .aura-live,
+  .client-live {
+    left: 14px !important;
+    bottom: 14px !important;
+
+    font-size: 7px !important;
+  }
+}
