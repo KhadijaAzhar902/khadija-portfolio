@@ -123,9 +123,8 @@ body.modal-open { overflow: hidden; }
 /* ---------- Toolkit: constellation ---------- */
 .constellation { position: relative; width: min(330px, 100%); height: 330px; margin-top: 40px; }
 .constellation svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.constellation line { stroke: rgba(190, 150, 255, .28); stroke-width: 1; vector-effect: non-scaling-stroke; animation: starLine .9s var(--ease) calc(var(--n) * 90ms) both; }
-.constellation.has-pick line { stroke: rgba(228, 200, 160, .55); }
-.star { position: absolute; z-index: 2; width: 76px; height: 64px; margin: -22px 0 0 -38px; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; color: var(--ink-soft); cursor: pointer; transition: left .6s var(--ease), top .6s var(--ease), opacity .3s ease; }
+.constellation line { stroke: rgba(228, 200, 160, .55); stroke-width: 1; vector-effect: non-scaling-stroke; animation: starLine .9s var(--ease) calc(var(--n) * 90ms) both; }
+.star { position: absolute; z-index: 2; width: 76px; height: 64px; margin: -22px 0 0 -38px; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; color: var(--ink-soft); cursor: pointer; transition: left .6s var(--ease), top .6s var(--ease), opacity .3s ease, visibility .3s; }
 .star i { position: relative; width: 44px; height: 44px; flex: none; }
 .star i::before,
 .star i::after { content: ""; position: absolute; inset: 0; margin: auto; }
@@ -179,3 +178,16 @@ video.view-video.is-active { z-index: 3; visibility: visible; scale: 1; }
 [data-gallery].is-video .site-phone { opacity: 0; visibility: hidden; animation: none; }
 .pick img[src$="gss-demo.jpg"] { aspect-ratio: 16 / 10; object-fit: cover; object-position: right center; }
 .site-screen { position: relative; }
+
+/* the single golden star shown first */
+.star-home { left: 50%; top: 44%; width: 120px; margin-left: -60px; color: var(--champagne); }
+.star-home i::before { background: var(--champagne); scale: 1.9; }
+.star-home i::after { box-shadow: 0 0 46px 20px rgba(228, 200, 160, .28); }
+.star-home span { margin-top: 18px; }
+.star-home:hover i::before { scale: 2.2; }
+.constellation .star[data-panel] { left: 50%; top: 44%; opacity: 0; visibility: hidden; }
+.constellation.has-pick .star[data-panel] { opacity: 1; visibility: visible; }
+.constellation.has-pick .star.is-resting { opacity: .55; }
+.constellation.has-pick .star-home { opacity: 0; visibility: hidden; }
+
+.timeline-content li strong { color: var(--ink); font-weight: 600; }

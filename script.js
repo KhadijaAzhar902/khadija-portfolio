@@ -514,7 +514,8 @@
   /* Toolkit: open and close skill boxes, linked to the constellation */
   const panels = [...doc.querySelectorAll('.skill-panel')];
   const sky = doc.querySelector('[data-constellation]');
-  const stars = [...(sky?.querySelectorAll('.star') || [])];
+  const stars = [...(sky?.querySelectorAll('.star[data-panel]') || [])];
+  const home = sky?.querySelector('[data-home]');
   let selected = null;
 
   const setPanel = (panel, open) => {
@@ -522,9 +523,8 @@
     panel.querySelector('.skill-panel-head').setAttribute('aria-expanded', String(open));
   };
 
-  /* the chosen star moves to the middle, its tools spread out and the rest line up underneath */
+  /* one golden star to start; picking an area moves its star to the middle, spreads its tools and lines up the rest underneath */
   const TOOL_SPOTS = [[50, 8], [83, 27], [74, 62], [26, 62], [17, 27]];
-  const OVERVIEW = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]];
 
   const link = (from, to, n) => {
     const line = doc.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -540,7 +540,8 @@
     const others = stars.filter((item) => item !== star);
     stars.forEach((item) => {
       const on = item === star;
-      const [x, y] = !star ? [item.dataset.x, item.dataset.y] : on ? [50, 36] : [18 + others.indexOf(item) * 32, 87];
+      /* with nothing picked they all wait, hidden, inside the golden star */
+      const [x, y] = !star ? [50, 44] : on ? [50, 36] : [18 + others.indexOf(item) * 32, 87];
       item.style.left = `${x}%`;
       item.style.top = `${y}%`;
       item.classList.toggle('is-resting', !!star && !on);
@@ -556,14 +557,11 @@
       dot.style.setProperty('--n', n);
       return dot;
     }));
-    const point = (item) => [item.dataset.x, item.dataset.y];
-    sky.querySelector('svg').replaceChildren(...(star
-      ? tools.map((tool, n) => link([50, 36], TOOL_SPOTS[n], n))
-      : OVERVIEW.map(([a, b], n) => link(point(stars[a]), point(stars[b]), n))));
+    sky.querySelector('svg').replaceChildren(...tools.map((tool, n) => link([50, 36], TOOL_SPOTS[n], n)));
   };
 
   panels.forEach((panel, i) => {
-    setPanel(panel, i === 0);
+    setPanel(panel, false);
     panel.querySelector('.skill-panel-head').addEventListener('click', () => {
       const open = panel.classList.contains('is-closed');
       setPanel(panel, open);
@@ -573,10 +571,16 @@
   });
 
   select(null);
-  stars.forEach((star) => star.addEventListener('click', () => {
+  const pick = (star) => {
+    select(star);
+    panels.forEach((panel, i) => setPanel(panel, !!star && i + 1 === Number(star.dataset.panel)));
+  };
+  /* keyboard users keep their place when a button disappears */
+  home?.addEventListener('click', (event) => { pick(stars[0]); if (!event.detail) stars[0].focus(); });
+  stars.forEach((star) => star.addEventListener('click', (event) => {
     const picking = selected !== star;
-    select(picking ? star : null);
-    panels.forEach((panel, i) => setPanel(panel, picking && i + 1 === Number(star.dataset.panel)));
+    pick(picking ? star : null);
+    if (!picking && !event.detail) home.focus();
   }));
 
   /* Contact form: sent through the site's own backend (netlify/functions/contact.mjs) */
