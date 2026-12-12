@@ -51,6 +51,20 @@ VS Code → Git → GitHub → Netlify
 
 Whenever changes are pushed to the main GitHub branch, Netlify automatically publishes the updated version of the website.
 
+## Contact Form Backend
+
+The contact form posts to a small Netlify Function (`netlify/functions/contact.mjs`, served at `/api/contact`). It checks the input, blocks spam (hidden field and rate limit), saves each message in Netlify Blobs and emails it through [Resend](https://resend.com).
+
+Set these in Netlify under **Site configuration → Environment variables**:
+
+| Variable | Needed | Purpose |
+|---|---|---|
+| `RESEND_API_KEY` | For email | API key from Resend. Without it, messages are only saved. |
+| `CONTACT_TO` | No | Where messages are sent. Defaults to the address on the site. |
+| `CONTACT_FROM` | No | Sender address. The default test sender only delivers to the Resend account's own email. |
+
+Run the backend tests with `npm test`. The form needs Netlify (or `netlify dev`) to send; with Live Server it offers the email app instead.
+
 ## Live Portfolio
 
 **khadijaazhar.netlify.app**
