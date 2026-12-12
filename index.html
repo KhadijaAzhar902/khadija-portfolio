@@ -15,7 +15,7 @@
    <link href="assets/images/favicon.png" rel="icon" type="image/png">
 <link href="style.css?v=4" rel="stylesheet">
    <link href="work.css?v=4" rel="stylesheet">
-   <link href="features.css?v=11" rel="stylesheet">
+   <link href="features.css?v=12" rel="stylesheet">
  </head>
  <body>
   <a class="skip-link" href="#main">
@@ -709,30 +709,23 @@
       <div class="constellation reveal-scale" data-constellation role="group" aria-label="Skill areas">
        <button type="button" class="star star-home" data-home aria-label="Show my tools"><i></i><span class="mono">My tools</span></button>
        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-       <button type="button" class="star" data-panel="1" data-name="Testing" data-tools="Benchmark audits|Verifiers|Rubrics|Trace analysis|pytest" aria-controls="skills-1" aria-pressed="false"><i></i><span class="mono">Testing</span></button>
-       <button type="button" class="star" data-panel="2" data-name="Backend" data-tools="Python|Java|Spring Boot|Flask|REST APIs" aria-controls="skills-2" aria-pressed="false"><i></i><span class="mono">Backend</span></button>
-       <button type="button" class="star" data-panel="3" data-name="Delivery" data-tools="Docker|Compose|Linux|CI/CD|GitHub" aria-controls="skills-3" aria-pressed="false"><i></i><span class="mono">Delivery</span></button>
-       <button type="button" class="star" data-panel="4" data-name="AI tools" data-tools="Claude Code|Cursor|Copilot|RLHF|Prompting" aria-controls="skills-4" aria-pressed="false"><i></i><span class="mono">AI tools</span></button>
+       <button type="button" class="star" data-panel="1" data-name="Testing" data-tools="Benchmark audits|Verifiers|Rubrics|Trace analysis|pytest" aria-pressed="false"><i></i><span class="mono">Testing</span></button>
+       <button type="button" class="star" data-panel="2" data-name="Backend" data-tools="Python|Java|Spring Boot|Flask|REST APIs" aria-pressed="false"><i></i><span class="mono">Backend</span></button>
+       <button type="button" class="star" data-panel="3" data-name="Delivery" data-tools="Docker|Compose|Linux|CI/CD|GitHub" aria-pressed="false"><i></i><span class="mono">Delivery</span></button>
+       <button type="button" class="star" data-panel="4" data-name="AI tools" data-tools="Claude Code|Cursor|Copilot|RLHF|Prompting" aria-pressed="false"><i></i><span class="mono">AI tools</span></button>
        <div class="tool-stars" aria-hidden="true"></div>
       </div>
      </div>
-     <div class="skill-panels">
-      <article class="skill-panel reveal-up">
-       <h3 class="skill-title"><button type="button" class="skill-panel-head" id="skills-head-1" aria-expanded="true" aria-controls="skills-1"><span class="mono">01 / BENCHMARK QUALITY + TESTING</span><i aria-hidden="true"></i></button></h3>
-       <div class="skill-body" id="skills-1" role="region" aria-labelledby="skills-head-1"><div><div class="skill-cloud"><span>LLM benchmark auditing</span><span>Task validation &amp; hardening</span><span>Verifier &amp; test-oracle validation</span><span>Rubric assessment</span><span>Agent trace analysis</span><span>Regression &amp; reproducibility testing</span><span>Root cause analysis</span><span>pytest</span><span>Unit testing</span><span>EKW / SVC</span><span>DataWorks / DataOS</span><span>Harbor / RewardKit</span><span>Oracle &amp; blind-pass validation</span></div></div></div>
-      </article>
-      <article class="skill-panel reveal-up">
-       <h3 class="skill-title"><button type="button" class="skill-panel-head" id="skills-head-2" aria-expanded="true" aria-controls="skills-2"><span class="mono">02 / PROGRAMMING + BACKEND</span><i aria-hidden="true"></i></button></h3>
-       <div class="skill-body" id="skills-2" role="region" aria-labelledby="skills-head-2"><div><div class="skill-cloud"><span>Python</span><span>C</span><span>C++</span><span>Java</span><span>TypeScript</span><span>SQL</span><span>Bash</span><span>Spring Boot</span><span>Flask</span><span>REST APIs</span></div></div></div>
-      </article>
-      <article class="skill-panel reveal-up">
-       <h3 class="skill-title"><button type="button" class="skill-panel-head" id="skills-head-3" aria-expanded="true" aria-controls="skills-3"><span class="mono">03 / CONTAINERIZATION + DELIVERY</span><i aria-hidden="true"></i></button></h3>
-       <div class="skill-body" id="skills-3" role="region" aria-labelledby="skills-head-3"><div><div class="skill-cloud"><span>Docker</span><span>Docker Compose</span><span>Harbor</span><span>Linux</span><span>CI/CD</span><span>GitHub</span></div></div></div>
-      </article>
-      <article class="skill-panel reveal-up">
-       <h3 class="skill-title"><button type="button" class="skill-panel-head" id="skills-head-4" aria-expanded="true" aria-controls="skills-4"><span class="mono">04 / AI ENGINEERING + TOOLING</span><i aria-hidden="true"></i></button></h3>
-       <div class="skill-body" id="skills-4" role="region" aria-labelledby="skills-head-4"><div><div class="skill-cloud"><span>Claude Code</span><span>Cursor</span><span>GitHub Copilot</span><span>RLHF</span><span>Model benchmarking</span><span>Prompt engineering</span><span>Agentic workflow evaluation</span><span>AI-assisted code review</span></div></div></div>
-      </article>
+     <div class="full-list">
+      <button type="button" class="full-list-toggle mono" data-full-list aria-expanded="false" aria-controls="all-tools">Full list<i aria-hidden="true"></i></button>
+      <div class="full-list-body" id="all-tools"><div>
+       <dl>
+        <div><dt class="mono">BENCHMARK QUALITY + TESTING</dt><dd>LLM benchmark auditing &middot; Task validation &amp; hardening &middot; Verifier &amp; test-oracle validation &middot; Rubric assessment &middot; Agent trace analysis &middot; Regression &amp; reproducibility testing &middot; Root cause analysis &middot; pytest &middot; Unit testing &middot; EKW / SVC &middot; DataWorks / DataOS &middot; Harbor / RewardKit &middot; Oracle &amp; blind-pass validation</dd></div>
+        <div><dt class="mono">PROGRAMMING + BACKEND</dt><dd>Python &middot; C &middot; C++ &middot; Java &middot; TypeScript &middot; SQL &middot; Bash &middot; Spring Boot &middot; Flask &middot; REST APIs</dd></div>
+        <div><dt class="mono">CONTAINERIZATION + DELIVERY</dt><dd>Docker &middot; Docker Compose &middot; Harbor &middot; Linux &middot; CI/CD &middot; GitHub</dd></div>
+        <div><dt class="mono">AI ENGINEERING + TOOLING</dt><dd>Claude Code &middot; Cursor &middot; GitHub Copilot &middot; RLHF &middot; Model benchmarking &middot; Prompt engineering &middot; Agentic workflow evaluation &middot; AI-assisted code review</dd></div>
+       </dl>
+      </div></div>
      </div>
     </div>
    </section>
@@ -923,7 +916,7 @@
    <ul id="palette-list" class="palette-list" role="listbox" data-palette-list></ul>
    <p class="palette-foot mono">&uarr;&darr; NAVIGATE &middot; ENTER OPEN &middot; ESC CLOSE</p>
   </dialog>
-  <script defer src="script.js?v=10">
+  <script defer src="script.js?v=11">
   </script>
  </body>
 </html>

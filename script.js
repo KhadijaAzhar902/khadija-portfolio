@@ -511,17 +511,11 @@
   window.addEventListener('scroll', onTimelineScroll, { passive: true });
   window.addEventListener('resize', onTimelineScroll);
 
-  /* Toolkit: open and close skill boxes, linked to the constellation */
-  const panels = [...doc.querySelectorAll('.skill-panel')];
+  /* Toolkit: the constellation, with the full list of tools tucked underneath */
   const sky = doc.querySelector('[data-constellation]');
   const stars = [...(sky?.querySelectorAll('.star[data-panel]') || [])];
   const home = sky?.querySelector('[data-home]');
   let selected = null;
-
-  const setPanel = (panel, open) => {
-    panel.classList.toggle('is-closed', !open);
-    panel.querySelector('.skill-panel-head').setAttribute('aria-expanded', String(open));
-  };
 
   /* one golden star to start; picking an area moves its star to the middle, spreads its tools and lines up the rest underneath */
   const TOOL_SPOTS = [[50, 8], [83, 27], [74, 62], [26, 62], [17, 27]];
@@ -560,26 +554,17 @@
     sky.querySelector('svg').replaceChildren(...tools.map((tool, n) => link([50, 36], TOOL_SPOTS[n], n)));
   };
 
-  panels.forEach((panel, i) => {
-    setPanel(panel, false);
-    panel.querySelector('.skill-panel-head').addEventListener('click', () => {
-      const open = panel.classList.contains('is-closed');
-      setPanel(panel, open);
-      const star = stars.find((item) => Number(item.dataset.panel) === i + 1);
-      if (open) select(star || null); else if (selected === star) select(null);
-    });
+  const listToggle = doc.querySelector('[data-full-list]');
+  listToggle?.addEventListener('click', () => {
+    listToggle.setAttribute('aria-expanded', String(listToggle.getAttribute('aria-expanded') !== 'true'));
   });
 
   select(null);
-  const pick = (star) => {
-    select(star);
-    panels.forEach((panel, i) => setPanel(panel, !!star && i + 1 === Number(star.dataset.panel)));
-  };
   /* keyboard users keep their place when a button disappears */
-  home?.addEventListener('click', (event) => { pick(stars[0]); if (!event.detail) stars[0].focus(); });
+  home?.addEventListener('click', (event) => { select(stars[0]); if (!event.detail) stars[0].focus(); });
   stars.forEach((star) => star.addEventListener('click', (event) => {
     const picking = selected !== star;
-    pick(picking ? star : null);
+    select(picking ? star : null);
     if (!picking && !event.detail) home.focus();
   }));
 
