@@ -170,3 +170,12 @@ body.modal-open { overflow: hidden; }
 .contact { padding-top: clamp(44px, 5vw, 56px); }
 .contact-layout { padding-block: clamp(32px, 4vw, 48px) clamp(40px, 5vw, 56px); }
 .work-intro { padding-block: clamp(32px, 4vw, 48px) clamp(28px, 3.5vw, 40px); }
+
+/* ---------- Demo video in a website's gallery ---------- */
+video.view-video { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; background: #0b0913; visibility: hidden; }
+video.view-video.is-active { z-index: 3; visibility: visible; scale: 1; }
+/* the phone screenshot would cover the player's controls */
+.site-phone { transition: opacity .3s ease, visibility .3s; }
+[data-gallery].is-video .site-phone { opacity: 0; visibility: hidden; animation: none; }
+.pick img[src$="gss-demo.jpg"] { aspect-ratio: 16 / 10; object-fit: cover; object-position: right center; }
+.site-screen { position: relative; }

@@ -240,6 +240,7 @@
     const find = (id) => bodies.find((item) => item.dataset.caseBody === id);
     const show = (id) => {
       const next = find(id);
+      caseView.querySelectorAll('video').forEach((video) => video.pause());
       bodies.forEach((item) => {
         const on = item === next;
         item.hidden = !on;
@@ -270,6 +271,7 @@
     const shut = () => {
       if (!caseView.open || closing) return;
       closing = true;
+      caseView.querySelectorAll('video').forEach((video) => video.pause());
       caseView.classList.remove('is-in');
       window.setTimeout(() => {
         caseView.close();
@@ -329,6 +331,10 @@
       const views = [...gallery.querySelectorAll('.view')];
       const picks = [...gallery.querySelectorAll('[data-view]')];
       const choose = (index) => {
+        const video = gallery.querySelector('video');
+        const playing = views[index] === video;
+        gallery.classList.toggle('is-video', playing);
+        if (!playing) video?.pause();
         views.forEach((view, i) => view.classList.toggle('is-active', i === index));
         picks.forEach((pick, i) => {
           pick.classList.toggle('is-active', i === index);
@@ -336,6 +342,7 @@
         });
       };
       picks.forEach((pick, i) => {
+        if (views[i].tagName === 'VIDEO') pick.addEventListener('click', () => views[i].play().catch(() => {}));
         ['click', 'focus'].forEach((type) => pick.addEventListener(type, () => choose(i)));
         if (!coarsePointer) pick.addEventListener('pointerenter', () => choose(i));
       });
@@ -362,13 +369,14 @@
       go(ids[(now + dir + ids.length) % ids.length]);
     };
     doc.addEventListener('keydown', (event) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      /* arrows and drags on a video belong to the player, not to project browsing */
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.tagName === 'VIDEO') return;
       if (event.key === 'ArrowRight') step(1);
       if (event.key === 'ArrowLeft') step(-1);
     });
     let touchX = 0;
     let touchY = 0;
-    caseView.addEventListener('touchstart', (event) => { touchX = event.touches[0].clientX; touchY = event.touches[0].clientY; }, { passive: true });
+    caseView.addEventListener('touchstart', (event) => { touchX = event.target.tagName === 'VIDEO' ? NaN : event.touches[0].clientX; touchY = event.touches[0].clientY; }, { passive: true });
     caseView.addEventListener('touchend', (event) => {
       const dx = event.changedTouches[0].clientX - touchX;
       const dy = event.changedTouches[0].clientY - touchY;
