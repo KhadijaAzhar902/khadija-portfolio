@@ -53,13 +53,13 @@ Whenever changes are pushed to the main GitHub branch, Netlify automatically pub
 
 ## Contact Form Backend
 
-The contact form posts to a small Netlify Function (`netlify/functions/contact.mjs`, served at `/api/contact`). It checks the input, blocks spam (hidden field and rate limit), saves each message in Netlify Blobs and emails it through [Resend](https://resend.com).
+The contact form posts to a small Netlify Function (`netlify/functions/contact.mjs`, served at `/api/contact`). It checks the input, blocks spam (hidden field and rate limit), saves each message in Netlify Blobs and emails it through [Resend](https://resend.com). It reports success only when Resend accepts the email; failures are written to the function log.
 
 Set these in Netlify under **Site configuration → Environment variables**:
 
 | Variable | Needed | Purpose |
 |---|---|---|
-| `RESEND_API_KEY` | For email | API key from Resend. Without it, messages are only saved. |
+| `RESEND_API_KEY` | For email | API key from Resend. Without it, messages are saved but the visitor is told sending failed. Redeploy after changing it. |
 | `CONTACT_TO` | No | Where messages are sent. Defaults to the address on the site. |
 | `CONTACT_FROM` | No | Sender address. The default test sender only delivers to the Resend account's own email. |
 

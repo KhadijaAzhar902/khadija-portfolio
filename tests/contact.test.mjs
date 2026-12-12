@@ -10,7 +10,7 @@ const post = (body, headers = {}) => new Request('https://site.test/api/contact'
 });
 const deps = (over = {}) => {
   const saved = [];
-  return { saved, saveMessage: async (e) => { saved.push(e); }, sendEmail: async () => true, ...over };
+  return { saved, saveMessage: async (e) => { saved.push(e); }, sendEmail: async () => 'id-1', ...over };
 };
 const fail = async () => { throw new Error('down'); };
 
@@ -34,25 +34,38 @@ test('rejects bad requests without saving', async () => {
   }
 });
 
-test('silently drops bots that fill the hidden field', async () => {
+test('silently drops bots that fill the hidden field', async (t) => {
+  t.mock.method(console, 'warn', () => {});
   const d = deps();
-  assert.equal((await handle(post({ ...good, company: 'spam' }), d)).status, 200);
+  assert.equal((await handle(post({ ...good, hp_check: 'spam' }), d)).status, 200);
   assert.equal(d.saved.length, 0);
 });
 
-test('succeeds if either saving or email works, fails if neither does', async (t) => {
-  t.mock.method(console, 'error', () => {});
-  assert.equal((await handle(post(good), deps({ sendEmail: fail }))).status, 200);
-  assert.equal((await handle(post(good), deps({ saveMessage: fail }))).status, 200);
-  assert.equal((await handle(post(good), deps({ saveMessage: fail, sendEmail: fail }))).status, 502);
-  assert.equal((await handle(post(good), deps({ saveMessage: fail, sendEmail: async () => false }))).status, 502);
+test('a company field filled by autofill does not drop the message', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const d = deps();
+  assert.deepEqual(await (await handle(post({ ...good, company: 'Acme' }), d)).json(), { ok: true, id: 'id-1' });
+  assert.equal(d.saved.length, 1);
 });
 
-test('email is skipped without a key and reports service errors', async () => {
+test('reports success only when the email is accepted', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'log', () => {});
+  assert.equal((await handle(post(good), deps({ saveMessage: fail }))).status, 200);
+  const d = deps({ sendEmail: (entry) => sendEmail(entry, {}) });
+  const response = await handle(post(good), d);
+  assert.equal(response.status, 502);
+  assert.equal((await response.json()).error, 'not-configured');
+  assert.equal(d.saved.length, 1);
+});
+
+test('returns the Resend id and rejects every other answer without leaking the key', async () => {
   const entry = { ...good, receivedAt: 'now' };
-  assert.equal(await sendEmail(entry, {}), false);
-  let sent;
-  assert.equal(await sendEmail(entry, { RESEND_API_KEY: 'k' }, async (url, options) => { sent = JSON.parse(options.body); return { ok: true }; }), true);
-  assert.equal(sent.reply_to, good.email);
-  await assert.rejects(sendEmail(entry, { RESEND_API_KEY: 'k' }, async () => ({ ok: false, status: 401 })));
+  const answer = (ok, status, body) => async () => ({ ok, status, json: async () => body });
+  let request;
+  assert.equal(await sendEmail(entry, { RESEND_API_KEY: ' re_secret\n' }, async (url, options) => { request = options; return { ok: true, status: 200, json: async () => ({ id: 'abc' }) }; }), 'abc');
+  assert.equal(request.headers.Authorization, 'Bearer re_secret');
+  assert.equal(JSON.parse(request.body).reply_to, good.email);
+  await assert.rejects(sendEmail(entry, { RESEND_API_KEY: 're_secret' }, answer(false, 401, { name: 'validation_error' })), (e) => e.code === 'resend-401' && !e.message.includes('re_secret'));
+  await assert.rejects(sendEmail(entry, { RESEND_API_KEY: 're_secret' }, answer(true, 200, {})), { code: 'resend-no-id' });
 });
