@@ -503,11 +503,10 @@
   window.addEventListener('scroll', onTimelineScroll, { passive: true });
   window.addEventListener('resize', onTimelineScroll);
 
-  /* Toolkit: open and close skill boxes, linked to the orbit */
+  /* Toolkit: open and close skill boxes, linked to the constellation */
   const panels = [...doc.querySelectorAll('.skill-panel')];
-  const orbit = doc.querySelector('[data-orbit]');
-  const nodes = [...(orbit?.querySelectorAll('.orbit-node') || [])];
-  const orbitName = orbit?.querySelector('[data-orbit-name]');
+  const sky = doc.querySelector('[data-constellation]');
+  const stars = [...(sky?.querySelectorAll('.star') || [])];
   let selected = null;
 
   const setPanel = (panel, open) => {
@@ -515,11 +514,44 @@
     panel.querySelector('.skill-panel-head').setAttribute('aria-expanded', String(open));
   };
 
-  const select = (node) => {
-    selected = node;
-    nodes.forEach((item) => item.setAttribute('aria-pressed', String(item === node)));
-    orbit?.classList.toggle('has-pick', !!node);
-    if (orbitName) orbitName.textContent = node ? node.dataset.name : 'KA';
+  /* the chosen star moves to the middle, its tools spread out and the rest line up underneath */
+  const TOOL_SPOTS = [[50, 8], [83, 27], [74, 62], [26, 62], [17, 27]];
+  const OVERVIEW = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]];
+
+  const link = (from, to, n) => {
+    const line = doc.createElementNS('http://www.w3.org/2000/svg', 'line');
+    [['x1', from[0]], ['y1', from[1]], ['x2', to[0]], ['y2', to[1]]].forEach(([key, value]) => line.setAttribute(key, value));
+    line.style.setProperty('--n', n);
+    return line;
+  };
+
+  const select = (star) => {
+    selected = star;
+    if (!sky) return;
+    sky.classList.toggle('has-pick', !!star);
+    const others = stars.filter((item) => item !== star);
+    stars.forEach((item) => {
+      const on = item === star;
+      const [x, y] = !star ? [item.dataset.x, item.dataset.y] : on ? [50, 36] : [18 + others.indexOf(item) * 32, 87];
+      item.style.left = `${x}%`;
+      item.style.top = `${y}%`;
+      item.classList.toggle('is-resting', !!star && !on);
+      item.setAttribute('aria-pressed', String(on));
+    });
+    const tools = star ? star.dataset.tools.split('|') : [];
+    sky.querySelector('.tool-stars').replaceChildren(...tools.map((tool, n) => {
+      const dot = doc.createElement('span');
+      dot.className = 'mono';
+      dot.textContent = tool;
+      dot.style.left = `${TOOL_SPOTS[n][0]}%`;
+      dot.style.top = `${TOOL_SPOTS[n][1]}%`;
+      dot.style.setProperty('--n', n);
+      return dot;
+    }));
+    const point = (item) => [item.dataset.x, item.dataset.y];
+    sky.querySelector('svg').replaceChildren(...(star
+      ? tools.map((tool, n) => link([50, 36], TOOL_SPOTS[n], n))
+      : OVERVIEW.map(([a, b], n) => link(point(stars[a]), point(stars[b]), n))));
   };
 
   panels.forEach((panel, i) => {
@@ -527,81 +559,17 @@
     panel.querySelector('.skill-panel-head').addEventListener('click', () => {
       const open = panel.classList.contains('is-closed');
       setPanel(panel, open);
-      const node = nodes.find((item) => Number(item.dataset.panel) === i + 1);
-      if (open) select(node || null); else if (selected === node) select(null);
+      const star = stars.find((item) => Number(item.dataset.panel) === i + 1);
+      if (open) select(star || null); else if (selected === star) select(null);
     });
   });
 
-  if (orbit && nodes.length) {
-    const radius = {};
-    let spin = 0;
-    let last = 0;
-    let frame = 0;
-    let drag = null;
-    let dragged = false;
-
-    const place = () => {
-      nodes.forEach((node) => {
-        const ring = node.dataset.ring;
-        /* the two rings turn in opposite directions */
-        const angle = (Number(node.dataset.angle) + spin * (ring === '1' ? 1 : -.65)) * Math.PI / 180;
-        node.style.translate = `${(Math.cos(angle) * radius[ring]).toFixed(1)}px ${(Math.sin(angle) * radius[ring]).toFixed(1)}px`;
-      });
-    };
-    const measure = () => {
-      radius[1] = orbit.querySelector('.orbit-one').offsetWidth / 2;
-      radius[2] = orbit.querySelector('.orbit-two').offsetWidth / 2;
-      place();
-    };
-    const turn = (time) => {
-      if (!selected && !drag && !orbit.matches(':hover, :focus-within')) spin += Math.min(time - last, 50) * .012;
-      last = time;
-      place();
-      frame = requestAnimationFrame(turn);
-    };
-
-    measure();
-    window.addEventListener('resize', rafThrottle(measure));
-
-    if (!reduceMotion && 'IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        cancelAnimationFrame(frame);
-        if (entry.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(turn); }
-      }).observe(orbit);
-    }
-
-    const pointerAngle = (event) => {
-      const box = orbit.getBoundingClientRect();
-      return Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2) * 180 / Math.PI;
-    };
-    orbit.addEventListener('pointerdown', (event) => {
-      drag = { id: event.pointerId, from: pointerAngle(event), x: event.clientX, y: event.clientY };
-      dragged = false;
-    });
-    orbit.addEventListener('pointermove', (event) => {
-      if (drag?.id !== event.pointerId) return;
-      if (!dragged) {
-        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
-        dragged = true;
-        orbit.setPointerCapture(event.pointerId);
-      }
-      const now = pointerAngle(event);
-      spin += ((now - drag.from + 540) % 360) - 180;
-      drag.from = now;
-      place();
-    });
-    ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => { drag = null; }));
-
-    nodes.forEach((node) => node.addEventListener('click', (event) => {
-      if (dragged && event.detail) return;
-      const picking = selected !== node;
-      select(picking ? node : null);
-      const target = panels[Number(node.dataset.panel) - 1];
-      panels.forEach((panel) => setPanel(panel, picking && panel === target));
-      /* on phones the box sits below the orbit, so bring it into view once it has opened */
-      if (picking) window.setTimeout(() => target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' }), reduceMotion ? 0 : 450);
-    }));
-  }
+  select(null);
+  stars.forEach((star) => star.addEventListener('click', () => {
+    const picking = selected !== star;
+    select(picking ? star : null);
+    panels.forEach((panel, i) => setPanel(panel, picking && i + 1 === Number(star.dataset.panel)));
+  }));
 
   /* Contact form: sent through the site's own backend (netlify/functions/contact.mjs) */
   const contactForm = doc.querySelector('[data-contact-form]');

@@ -13,9 +13,9 @@
    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
    <link href="assets/images/favicon.png" rel="icon" type="image/png">
-<link href="style.css?v=3" rel="stylesheet">
+<link href="style.css?v=4" rel="stylesheet">
    <link href="work.css?v=4" rel="stylesheet">
-   <link href="features.css?v=5" rel="stylesheet">
+   <link href="features.css?v=7" rel="stylesheet">
  </head>
  <body>
   <a class="skip-link" href="#main">
@@ -705,16 +705,14 @@
        </em>
       </h2>
       <p class="stack-note reveal-up">From benchmark auditing to backend code and containerized delivery &mdash; the tools behind my evaluation and engineering work.</p>
-      <div class="stack-orbit reveal-scale" data-orbit role="group" aria-label="Skill areas">
-       <div class="orbit orbit-one" aria-hidden="true"></div>
-       <div class="orbit orbit-two" aria-hidden="true"></div>
-       <div class="orbit-core" aria-hidden="true"><span data-orbit-name>KA</span></div>
-        <button type="button" class="orbit-node" data-ring="1" data-angle="215" data-panel="4" data-name="AI tools" aria-controls="skills-4" aria-pressed="false" aria-label="Show AI tools skills">AI</button>
-        <button type="button" class="orbit-node" data-ring="1" data-angle="35" data-panel="2" data-name="Backend" aria-controls="skills-2" aria-pressed="false" aria-label="Show Backend skills">API</button>
-        <button type="button" class="orbit-node" data-ring="2" data-angle="160" data-panel="3" data-name="Delivery" aria-controls="skills-3" aria-pressed="false" aria-label="Show Delivery skills">CI/CD</button>
-        <button type="button" class="orbit-node" data-ring="2" data-angle="320" data-panel="1" data-name="Testing" aria-controls="skills-1" aria-pressed="false" aria-label="Show Testing skills">QC</button>
+      <div class="constellation reveal-scale" data-constellation role="group" aria-label="Skill areas">
+       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+       <button type="button" class="star" data-panel="1" data-x="24" data-y="20" data-name="Testing" data-tools="Benchmark audits|Verifiers|Rubrics|Trace analysis|pytest" aria-controls="skills-1" aria-pressed="false" style="left:24%;top:20%"><i></i><span class="mono">Testing</span></button>
+       <button type="button" class="star" data-panel="2" data-x="76" data-y="32" data-name="Backend" data-tools="Python|Java|Spring Boot|Flask|REST APIs" aria-controls="skills-2" aria-pressed="false" style="left:76%;top:32%"><i></i><span class="mono">Backend</span></button>
+       <button type="button" class="star" data-panel="3" data-x="66" data-y="80" data-name="Delivery" data-tools="Docker|Compose|Linux|CI/CD|GitHub" aria-controls="skills-3" aria-pressed="false" style="left:66%;top:80%"><i></i><span class="mono">Delivery</span></button>
+       <button type="button" class="star" data-panel="4" data-x="22" data-y="66" data-name="AI tools" data-tools="Claude Code|Cursor|Copilot|RLHF|Prompting" aria-controls="skills-4" aria-pressed="false" style="left:22%;top:66%"><i></i><span class="mono">AI tools</span></button>
+       <div class="tool-stars" aria-hidden="true"></div>
       </div>
-      <p class="orbit-hint mono">TAP A CIRCLE &middot; DRAG TO SPIN</p>
      </div>
      <div class="skill-panels">
       <article class="skill-panel reveal-up">
@@ -760,9 +758,6 @@
        </span>
       </div>
       <div>
-       <span class="edu-year mono">
-        OCT 2023 &mdash; PRESENT
-       </span>
        <h3>
         BS in Computer Science
        </h3>
@@ -901,9 +896,6 @@
         &nearrow;
        </span>
       </button>
-      <p class="form-footnote mono">
-       SENT STRAIGHT FROM THIS PAGE &mdash; NO EMAIL APP NEEDED
-      </p>
       <p class="form-fallback" data-form-fallback hidden>That didn&rsquo;t go through. <a href="mailto:khadijaceo90@gmail.com" data-form-mail>Send it from your email app instead</a>.</p>
      </form>
     </div>
@@ -929,7 +921,7 @@
    <ul id="palette-list" class="palette-list" role="listbox" data-palette-list></ul>
    <p class="palette-foot mono">&uarr;&darr; NAVIGATE &middot; ENTER OPEN &middot; ESC CLOSE</p>
   </dialog>
-  <script defer src="script.js?v=6">
+  <script defer src="script.js?v=7">
   </script>
  </body>
 </html>
