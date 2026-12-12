@@ -69,3 +69,10 @@ test('returns the Resend id and rejects every other answer without leaking the k
   await assert.rejects(sendEmail(entry, { RESEND_API_KEY: 're_secret' }, answer(false, 401, { name: 'validation_error' })), (e) => e.code === 'resend-401' && !e.message.includes('re_secret'));
   await assert.rejects(sendEmail(entry, { RESEND_API_KEY: 're_secret' }, answer(true, 200, {})), { code: 'resend-no-id' });
 });
+
+test('also accepts the key from the variable named resend', async () => {
+  const send = async (url, options) => ({ ok: true, status: 200, json: async () => ({ id: options.headers.Authorization }) });
+  const entry = { ...good, receivedAt: 'now' };
+  assert.equal(await sendEmail(entry, { resend: 're_b' }, send), 'Bearer re_b');
+  assert.equal(await sendEmail(entry, { RESEND_API_KEY: 're_a', resend: 're_b' }, send), 'Bearer re_a');
+});

@@ -60,7 +60,8 @@ const problem = (code, message) => Object.assign(new Error(message), { code });
 
 /* resolves to Resend's message id, and throws for every other outcome */
 export const sendEmail = async (entry, env = process.env, send = fetch) => {
-  const key = env.RESEND_API_KEY?.trim();
+  /* the variable is named "resend" on Netlify */
+  const key = (env.RESEND_API_KEY || env.resend)?.trim();
   if (!key) {
     /* names only, never values: helps spot a misspelled variable */
     const similar = Object.keys(env).filter((name) => /resend/i.test(name));

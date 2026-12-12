@@ -59,7 +59,7 @@ Set these in Netlify under **Site configuration → Environment variables**:
 
 | Variable | Needed | Purpose |
 |---|---|---|
-| `RESEND_API_KEY` | For email | API key from Resend. Without it, messages are saved but the visitor is told sending failed. Redeploy after changing it. |
+| `RESEND_API_KEY` (or `resend`) | For email | API key from Resend. Without it, messages are saved but the visitor is told sending failed. Redeploy after changing it. |
 | `CONTACT_TO` | No | Where messages are sent. Defaults to the address on the site. |
 | `CONTACT_FROM` | No | Sender address. The default test sender only delivers to the Resend account's own email. |
 
