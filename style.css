@@ -1222,25 +1222,10 @@ img {
   position: absolute;
   border: 1px solid rgba(174, 125, 246, .15);
   border-radius: 50%;
-  animation: orbitRotate 18s linear infinite;
-}
-
-.orbit span {
-  position: absolute;
-  padding: 4px 6px;
-  background: var(--bg);
-  color: var(--violet-soft);
-  border: 1px solid rgba(172, 126, 244, .19);
-  font: 500 .48rem/1 var(--mono);
-  letter-spacing: .07em;
 }
 
 .orbit-one { width: 180px; height: 180px; }
-.orbit-one span:first-child { top: 17px; left: 9px; }
-.orbit-one span:last-child { bottom: 9px; right: 9px; }
-.orbit-two { width: 258px; height: 258px; animation-duration: 28s; animation-direction: reverse; }
-.orbit-two span:first-child { top: 50%; left: -19px; }
-.orbit-two span:last-child { top: 17%; right: -9px; }
+.orbit-two { width: 258px; height: 258px; }
 
 .skill-panels {
   border-top: 1px solid var(--line);
@@ -1266,11 +1251,6 @@ img {
   font-style: normal;
   color: var(--muted);
   transition: transform .3s var(--ease), color .3s ease;
-}
-
-.skill-panel:hover .skill-panel-head i {
-  transform: rotate(45deg);
-  color: var(--violet-soft);
 }
 
 .skill-cloud {

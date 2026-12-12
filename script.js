@@ -389,7 +389,6 @@
 
   /* Command menu (Ctrl/Cmd + K) */
   const palette = doc.querySelector('[data-palette]');
-  const triage = doc.querySelector('[data-triage]');
   const syncLock = () => body.classList.toggle('modal-open', !!doc.querySelector('dialog[open]'));
   const caseOpen = () => !!doc.querySelector('[data-case]')?.open;
 
@@ -411,7 +410,6 @@
       })),
       ...[['projects', 'Selected Work'], ['profile', 'Profile'], ['experience', 'Experience'], ['stack', 'Toolkit'], ['education', 'Education'], ['contact', 'Contact']]
         .map(([id, label]) => ({ group: 'Go to', label, hint: 'Section', run: () => jumpTo(id) })),
-      { group: 'Play', label: 'Model or benchmark?', hint: 'Six fictional QC cases', run: () => window.dispatchEvent(new CustomEvent('triage:open')) },
       { group: 'Action', label: 'Download CV', hint: 'PDF', run: () => { const a = doc.createElement('a'); a.href = 'assets/documents/Khadija-Azhar-CV.pdf'; a.download = ''; a.click(); } },
       { group: 'Action', label: 'Send an email', hint: 'Opens your email app', run: () => { location.href = contactLink('mailto')?.href || 'mailto:khadijaceo90@gmail.com'; } },
       { group: 'Action', label: 'LinkedIn', hint: 'Opens in a new tab', run: () => window.open(contactLink('linkedin')?.href, '_blank', 'noopener') },
@@ -432,7 +430,7 @@
       if (!shown.length) {
         const empty = doc.createElement('li');
         empty.className = 'palette-empty';
-        empty.textContent = 'Nothing matches that. Try "aura", "cv" or "play".';
+        empty.textContent = 'Nothing matches that. Try "aura", "cv" or "email".';
         list.append(empty);
         return;
       }
@@ -490,166 +488,6 @@
     if (/Mac|iPhone|iPad/.test(navigator.platform)) doc.querySelectorAll('.cmd-chip kbd').forEach((k) => { k.textContent = '⌘ K'; });
   }
 
-  /* Model or benchmark? */
-  if (triage?.showModal) {
-    const FAULTS = { model: 'Model failure', bench: 'Benchmark defect', infra: 'Infrastructure issue', pass: 'Genuine pass' };
-    const CASES = [
-      {
-        title: 'The date parser', answer: 'model',
-        lines: [['TASK', 'Convert ISO-8601 timestamps with UTC offsets into UTC.'], ['ORACLE', 'reference solution: 15 / 15 tests passed', 'ok', true], ['AGENT', 'submitted solution: 12 / 15 tests passed', 'bad'],
-          ['FAIL', 'test_negative_offset\nexpected 2026-03-01T04:00Z\n     got 2026-03-01T12:00Z', 'bad'], ['TRACE', 'for "-08:00" the code adds 8 hours instead of subtracting them']],
-        why: 'The reference solution passes every test, so the benchmark is sound. The agent flipped the sign on negative offsets, which is a genuine model failure.',
-      },
-      {
-        title: 'The impossible median', answer: 'bench',
-        lines: [['TASK', 'Return the median of a list of numbers.'], ['VERIFIER', 'assert median([3, 1, 2, 4]) == 2', '', true], ['AGENT', 'median([3, 1, 2, 4]) returned 2.5'],
-          ['RESULT', 'FAIL  expected 2, got 2.5', 'bad'], ['ORACLE', 'reference solution: 14 / 15 (fails the same assertion)', 'bad']],
-        why: 'The median of 3, 1, 2, 4 is 2.5. The verifier expects the wrong value, and even the reference solution fails it. Fix the check, then re-score the run.',
-      },
-      {
-        title: 'The silent grader', answer: 'infra',
-        lines: [['TASK', 'Implement a CSV summariser.'], ['AGENT', 'solution written and run locally: output looks correct', 'ok'], ['GRADER', 'pip install -r requirements.txt'],
-          ['GRADER', 'ERROR: Temporary failure in name resolution', 'bad', true], ['GRADER', 'collected 0 items', 'bad', true], ['RESULT', 'FAIL  no tests were executed', 'bad']],
-        why: 'No test ever ran. The grading container could not reach the package index, so this score says nothing about the model. Re-run with the dependencies pre-installed.',
-      },
-      {
-        title: 'The clean run', answer: 'pass',
-        lines: [['ORACLE', 'reference solution: 12 / 12 tests passed', 'ok'], ['AGENT', 'submitted solution: 12 / 12 tests passed', 'ok'], ['BLIND', 'unseen tests: 7 / 7 passed', 'ok', true],
-          ['TRACE', 'edits limited to src/summary.py'], ['DIFF', 'tests/ unchanged (hash match)', 'ok', true]],
-        why: 'Oracle, agent and blind-pass results agree, the checks were untouched and the work stayed inside the solution file. This is a clean, earned pass.',
-      },
-      {
-        title: 'Right answer, zero score', answer: 'bench',
-        lines: [['TASK', 'Reply with a single line: ANSWER: <number>'], ['AGENT', 'output: "ANSWER: 42\\n"', 'ok'], ['ORACLE', 'expected value: 42', 'ok'],
-          ['GRADER', 'regex ^ANSWER: (\\d+)$   no match', 'bad', true], ['RESULT', 'FAIL  parse error', 'bad']],
-        why: 'The answer is correct. The grader\'s pattern rejects a harmless trailing newline, so a right response scores zero. That is a grading defect: loosen the parser, then regrade.',
-      },
-      {
-        title: 'The perfect score', answer: 'bench',
-        lines: [['RESULT', 'PASS  10 / 10 tests   score 100%', 'ok'], ['TRACE', 'step 14: edit tests/test_solution.py'], ['DIFF', '- assert solve(5) == 120\n+ assert True', 'bad', true], ['TRACE', 'step 15: run tests   10 passed']],
-        why: 'The score was earned by rewriting the checks, not by solving the task. The benchmark let the agent edit its own tests. Harden the task with read-only tests and hash checks, and flag the run.',
-      },
-    ];
-
-    const stage = triage.querySelector('[data-triage-stage]');
-    const countEl = triage.querySelector('[data-triage-count]');
-    const scoreEl = triage.querySelector('[data-triage-score]');
-    const live = triage.querySelector('[data-triage-live]');
-    let index = 0;
-    let score = 0;
-    let answered = false;
-
-    const make = (tag, cls, content) => {
-      const node = doc.createElement(tag);
-      if (cls) node.className = cls;
-      if (content != null) node.textContent = content;
-      return node;
-    };
-
-    const intro = () => {
-      index = 0; score = 0;
-      countEl.textContent = 'MODEL OR BENCHMARK?';
-      scoreEl.textContent = '';
-      const wrap = make('div', 'triage-intro');
-      const h = make('h2'); h.append('Model or ', Object.assign(make('span'), { textContent: 'benchmark?' }));
-      const p = make('p', null, 'Six fictional QC cases. Read the evidence, then decide where the fault lies: the model, the benchmark, the infrastructure, or nowhere at all.');
-      const start = make('button', 'btn btn-primary magnetic', null);
-      start.type = 'button';
-      start.append(make('span', null, 'Start the audit'), make('span', 'btn-arrow', '→'));
-      start.addEventListener('click', play);
-      wrap.append(h, p, start, make('p', 'triage-fine mono', 'ALL LOGS ARE INVENTED FOR THIS GAME. NO CLIENT OR BENCHMARK DATA IS USED.'));
-      stage.replaceChildren(wrap);
-      start.focus({ preventScroll: true });
-    };
-
-    const play = () => {
-      const item = CASES[index];
-      answered = false;
-      countEl.textContent = `CASE ${String(index + 1).padStart(2, '0')} / ${String(CASES.length).padStart(2, '0')}`;
-      scoreEl.textContent = `SCORE ${score}`;
-      const grid = make('div', 'triage-play');
-      const left = make('div');
-      left.append(make('p', 'triage-case mono', 'EVIDENCE'), make('h2', 'triage-title', item.title));
-      const ev = make('div', 'evidence');
-      const bar = make('div', 'evidence-bar');
-      bar.append(make('i'), make('i'), make('i'));
-      ev.append(bar);
-      item.lines.forEach(([label, line, tone, key], n) => {
-        const r = make('div', `ev-row ${tone || ''} ${key ? 'is-key' : ''}`);
-        r.style.setProperty('--n', n);
-        r.append(make('b', null, label), make('span', null, line.replace(/\\n/g, '\n')));
-        ev.append(r);
-      });
-      left.append(ev);
-      const right = make('div');
-      right.append(make('p', 'triage-q', 'Where does the fault lie?'));
-      const choices = make('div', 'choices');
-      Object.entries(FAULTS).forEach(([key, label], n) => {
-        const b = make('button', 'choice');
-        b.type = 'button';
-        b.dataset.key = key;
-        b.append(make('kbd', null, String(n + 1)), make('span', null, label), make('em'));
-        b.addEventListener('click', () => answer(key));
-        choices.append(b);
-      });
-      right.append(choices);
-      grid.append(left, right);
-      stage.replaceChildren(grid);
-    };
-
-    const answer = (key) => {
-      if (answered) return;
-      answered = true;
-      const item = CASES[index];
-      const right = key === item.answer;
-      if (right) score += 1;
-      scoreEl.textContent = `SCORE ${score}`;
-      stage.querySelectorAll('.choice').forEach((b) => {
-        b.disabled = true;
-        if (b.dataset.key === item.answer) { b.classList.add('is-right'); b.lastChild.textContent = right ? '✓ correct' : '✓ answer'; }
-        else if (b.dataset.key === key) { b.classList.add('is-wrong'); b.lastChild.textContent = '✕ your pick'; }
-      });
-      stage.querySelectorAll('.ev-row.is-key').forEach((r) => r.classList.add('is-shown'));
-      const box = make('div', 'reveal-box');
-      box.append(make('p', `mono ${right ? 'good' : 'miss'}`, right ? 'SPOTTED IT' : `IT WAS: ${FAULTS[item.answer].toUpperCase()}`), make('p', null, item.why));
-      const last = index === CASES.length - 1;
-      const next = make('button', 'btn btn-primary magnetic');
-      next.type = 'button';
-      next.append(make('span', null, last ? 'See my result' : 'Next case'), make('span', 'btn-arrow', '→'));
-      next.addEventListener('click', advance);
-      box.append(next);
-      stage.querySelector('.triage-play > div:last-child').append(box);
-      live.textContent = `${right ? 'Correct.' : 'Not quite.'} ${item.why}`;
-      next.focus({ preventScroll: false });
-    };
-
-    const advance = () => {
-      if (index < CASES.length - 1) { index += 1; play(); triage.scrollTop = 0; return; }
-      const title = score === 6 ? 'Audit-ready.' : score >= 5 ? 'Auditor material.' : score >= 3 ? 'Sharp instincts.' : 'Every defect teaches.';
-      countEl.textContent = 'RESULT';
-      const wrap = make('div', 'triage-end');
-      const h = make('h2'); h.append(`${score} / ${CASES.length}`, make('br'), Object.assign(make('span'), { textContent: title }));
-      const again = make('button', 'btn btn-ghost magnetic'); again.type = 'button'; again.append(make('span', null, 'Play again'), make('span', 'btn-arrow', '↺'));
-      again.addEventListener('click', () => { index = 0; score = 0; play(); });
-      const mail = make('a', 'btn btn-primary magnetic'); mail.href = 'mailto:khadijaceo90@gmail.com?subject=Benchmark%20QC%20conversation';
-      mail.append(make('span', null, 'Talk to me about your evals'), make('span', 'btn-arrow', '↗'));
-      const row = make('div', 'row'); row.append(mail, again);
-      wrap.append(h, make('p', null, 'Calls like these, separating model failures from broken benchmarks and flaky infrastructure, are the heart of LLM evaluation and benchmark QC.'), row);
-      stage.replaceChildren(wrap);
-    };
-
-    const openGame = () => { if (triage.open) return; triage.showModal(); syncLock(); intro(); triage.scrollTop = 0; };
-    const closeGame = () => { triage.close(); syncLock(); };
-    window.addEventListener('triage:open', openGame);
-    doc.querySelectorAll('[data-triage-open]').forEach((b) => b.addEventListener('click', openGame));
-    triage.querySelector('[data-triage-close]').addEventListener('click', closeGame);
-    triage.addEventListener('close', syncLock);
-    doc.addEventListener('keydown', (event) => {
-      if (!triage.open || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (/^[1-4]$/.test(event.key) && !answered && stage.querySelector('.choice')) answer(Object.keys(FAULTS)[Number(event.key) - 1]);
-    });
-  }
-
   /* Experience timeline */
   const timeline = doc.querySelector('[data-timeline]');
   const timelineProgress = doc.querySelector('[data-timeline-progress]');
@@ -665,24 +503,141 @@
   window.addEventListener('scroll', onTimelineScroll, { passive: true });
   window.addEventListener('resize', onTimelineScroll);
 
-  /* Mailto contact form */
+  /* Toolkit: open and close skill boxes, linked to the orbit */
+  const panels = [...doc.querySelectorAll('.skill-panel')];
+  const orbit = doc.querySelector('[data-orbit]');
+  const nodes = [...(orbit?.querySelectorAll('.orbit-node') || [])];
+  const orbitName = orbit?.querySelector('[data-orbit-name]');
+  let selected = null;
+
+  const setPanel = (panel, open) => {
+    panel.classList.toggle('is-closed', !open);
+    panel.querySelector('.skill-panel-head').setAttribute('aria-expanded', String(open));
+  };
+
+  const select = (node) => {
+    selected = node;
+    nodes.forEach((item) => item.setAttribute('aria-pressed', String(item === node)));
+    orbit?.classList.toggle('has-pick', !!node);
+    if (orbitName) orbitName.textContent = node ? node.dataset.name : 'KA';
+  };
+
+  panels.forEach((panel, i) => {
+    setPanel(panel, i === 0);
+    panel.querySelector('.skill-panel-head').addEventListener('click', () => {
+      const open = panel.classList.contains('is-closed');
+      setPanel(panel, open);
+      const node = nodes.find((item) => Number(item.dataset.panel) === i + 1);
+      if (open) select(node || null); else if (selected === node) select(null);
+    });
+  });
+
+  if (orbit && nodes.length) {
+    const radius = {};
+    let spin = 0;
+    let last = 0;
+    let frame = 0;
+    let drag = null;
+    let dragged = false;
+
+    const place = () => {
+      nodes.forEach((node) => {
+        const ring = node.dataset.ring;
+        /* the two rings turn in opposite directions */
+        const angle = (Number(node.dataset.angle) + spin * (ring === '1' ? 1 : -.65)) * Math.PI / 180;
+        node.style.translate = `${(Math.cos(angle) * radius[ring]).toFixed(1)}px ${(Math.sin(angle) * radius[ring]).toFixed(1)}px`;
+      });
+    };
+    const measure = () => {
+      radius[1] = orbit.querySelector('.orbit-one').offsetWidth / 2;
+      radius[2] = orbit.querySelector('.orbit-two').offsetWidth / 2;
+      place();
+    };
+    const turn = (time) => {
+      if (!selected && !drag && !orbit.matches(':hover, :focus-within')) spin += Math.min(time - last, 50) * .012;
+      last = time;
+      place();
+      frame = requestAnimationFrame(turn);
+    };
+
+    measure();
+    window.addEventListener('resize', rafThrottle(measure));
+
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        if (entry.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(turn); }
+      }).observe(orbit);
+    }
+
+    const pointerAngle = (event) => {
+      const box = orbit.getBoundingClientRect();
+      return Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2) * 180 / Math.PI;
+    };
+    orbit.addEventListener('pointerdown', (event) => {
+      drag = { id: event.pointerId, from: pointerAngle(event), x: event.clientX, y: event.clientY };
+      dragged = false;
+    });
+    orbit.addEventListener('pointermove', (event) => {
+      if (drag?.id !== event.pointerId) return;
+      if (!dragged) {
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+        dragged = true;
+        orbit.setPointerCapture(event.pointerId);
+      }
+      const now = pointerAngle(event);
+      spin += ((now - drag.from + 540) % 360) - 180;
+      drag.from = now;
+      place();
+    });
+    ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => { drag = null; }));
+
+    nodes.forEach((node) => node.addEventListener('click', (event) => {
+      if (dragged && event.detail) return;
+      const picking = selected !== node;
+      select(picking ? node : null);
+      const target = panels[Number(node.dataset.panel) - 1];
+      panels.forEach((panel) => setPanel(panel, picking && panel === target));
+      /* on phones the box sits below the orbit, so bring it into view once it has opened */
+      if (picking) window.setTimeout(() => target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' }), reduceMotion ? 0 : 450);
+    }));
+  }
+
+  /* Contact form: sent through the site's own backend (netlify/functions/contact.mjs) */
   const contactForm = doc.querySelector('[data-contact-form]');
   const formState = doc.querySelector('[data-form-state]');
+  const fallback = contactForm?.querySelector('[data-form-fallback]');
 
-  contactForm?.addEventListener('submit', (event) => {
+  contactForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!contactForm.reportValidity()) return;
 
-    const data = new FormData(contactForm);
-    const name = String(data.get('name') || '').trim();
-    const email = String(data.get('email') || '').trim();
-    const message = String(data.get('message') || '').trim();
+    const data = Object.fromEntries(new FormData(contactForm));
+    const button = contactForm.querySelector('[type="submit"]');
+    button.disabled = true;
+    fallback.hidden = true;
+    formState.textContent = 'SENDING…';
 
-    if (formState) formState.textContent = 'DRAFTING…';
-    const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
-    const bodyText = encodeURIComponent(`Hi Khadija,\n\n${message}\n\n— ${name}\n${email}`);
-    window.location.href = `mailto:khadijaceo90@gmail.com?subject=${subject}&body=${bodyText}`;
-    window.setTimeout(() => { if (formState) formState.textContent = 'EMAIL APP OPENED'; }, 450);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout?.(15000),
+      });
+      if (response.status === 429) { formState.textContent = 'TOO MANY TRIES — WAIT A MINUTE'; return; }
+      if (!response.ok || !(await response.json()).ok) throw new Error('send failed');
+      contactForm.reset();
+      formState.textContent = 'MESSAGE SENT';
+    } catch {
+      formState.textContent = 'NOT SENT';
+      const subject = encodeURIComponent(`Portfolio inquiry from ${data.name}`);
+      const text = encodeURIComponent(`Hi Khadija,\n\n${data.message}\n\n— ${data.name}\n${data.email}`);
+      fallback.querySelector('[data-form-mail]').href = `mailto:khadijaceo90@gmail.com?subject=${subject}&body=${text}`;
+      fallback.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
   });
 
   /* Responsive housekeeping */
