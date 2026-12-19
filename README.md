@@ -1,6 +1,6 @@
 # Khadija Azhar — Personal Portfolio
 
-A custom personal portfolio built to showcase my work in **Artificial Intelligence, Automation, Backend Development, DevOps, and Cloud technologies**.
+Portfolio of a **Senior Software Engineer (6+ years)** specialising in **LLM evaluation, benchmark quality control, backend engineering and cloud delivery**. Featured projects: VeriAnvil, SentinelQA, DataForge, InferGate, SecurePipe, AegisOps and ReliefGrid PK.
 
 The website was created as a lightweight static site using:
 
@@ -12,7 +12,7 @@ The website was created as a lightweight static site using:
 
 ## About the Design
 
-I wanted the portfolio to feel different from a typical student portfolio.
+The portfolio is built to read as an engineering portfolio, with every claim traceable to a repository or the CV.
 
 The visual direction combines a **dark executive-tech aesthetic** with subtle feminine and futuristic elements. The interface uses deep black, aubergine, plum, violet, and soft accent tones, along with editorial typography and interactive details.
 

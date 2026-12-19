@@ -81,7 +81,7 @@
 
   /* Typewriter */
   const typeTarget = doc.querySelector('[data-typewriter]');
-  const phrases = ['evaluation tests', 'automated verifiers', 'backend services', 'AI-assisted workflows'];
+  const phrases = ['evaluation pipelines', 'automated verifiers', 'backend services', 'AI-enabled workflows'];
 
   if (typeTarget && !reduceMotion) {
     let phraseIndex = 0;

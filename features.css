@@ -194,3 +194,9 @@ video.view-video.is-active { z-index: 3; visibility: visible; scale: 1; }
 .constellation { margin-inline: auto; }
 @media (min-width: 721px) { .constellation { width: 520px; height: 420px; } }
 @media (prefers-reduced-motion: reduce) { .full-list-body, .full-list-toggle i { transition: none; } }
+
+/* ---------- Profile: core expertise strip, project links ---------- */
+.profile-expertise { margin-top: clamp(36px, 5vw, 64px); padding-top: 28px; border-top: 1px solid var(--line); }
+.profile-expertise > p { margin: 0 0 16px; color: var(--muted); font-size: .6rem; }
+.profile-expertise .course-row span { font-size: .72rem; padding: 9px 13px; }
+.system-copy .work-link { margin: 0 22px 10px 0; }
